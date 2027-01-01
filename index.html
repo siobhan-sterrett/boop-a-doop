@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Boop-a-doop</title>
+<meta name="claude:search" content="A playable version of boop., the two-player abstract strategy board game where kittens and cats bounce each other around a 6 by 6 quilted bed. Play a friend on one screen, play a small neural network that learned by self-play, or watch two bots. Illustrated bedroom look with marmalade and grey cats on a pink quilt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Drawn with custom properties so each player's coat comes from CSS -->
+  <symbol id="kitten" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="86" rx="33" ry="7" fill="#5b2a3c" opacity=".22"/>
+    <path d="M73 76q20 2 17-16q-1-7-6-5q-4 2-1 7q2 6-10 4z" fill="var(--deep)"/>
+    <path d="M26 84q-3-30 24-30t24 30q-8 4-24 4t-24-4z" fill="var(--coat)"/>
+    <path d="M58 55q16 6 16 29q-6 3-14 4q8-16-2-33z" fill="var(--deep)" opacity=".55"/>
+    <ellipse cx="40" cy="84" rx="8" ry="5" fill="var(--paw)"/><ellipse cx="60" cy="84" rx="8" ry="5" fill="var(--paw)"/>
+    <path d="M20 42L21 11Q23 7 27 11L42 23h16L73 11q4-4 6 0l1 31q0 24-30 24T20 42z" fill="var(--coat)"/>
+    <path d="M26 27l1-10 9 8zM74 27l-1-10-9 8z" fill="var(--ear)"/>
+    <g stroke="var(--stripe)" stroke-width="4" stroke-linecap="round"><path d="M50 23v9M41 25l2 7M59 25l-2 7M23 46l7 1M77 46l-7 1"/></g>
+    <ellipse cx="50" cy="53" rx="12" ry="8" fill="var(--paw)"/>
+    <ellipse cx="36" cy="43" rx="6" ry="7" fill="#22161d"/><ellipse cx="64" cy="43" rx="6" ry="7" fill="#22161d"/>
+    <circle cx="38" cy="40" r="2.2" fill="#fff"/><circle cx="66" cy="40" r="2.2" fill="#fff"/>
+    <path d="M47 49h6l-3 4z" fill="#d9566b"/><path d="M44 55q3 3 6 0q3 3 6 0" fill="none" stroke="#22161d" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cat" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="93" rx="42" ry="6" fill="#5b2a3c" opacity=".25"/>
+    <path d="M72 88q28 2 23-26q-3-16-12-13q-7 3-2 10q7 14-11 15z" fill="var(--deep)"/>
+    <path d="M17 90q-2-52 33-52t33 52q-10 5-33 5t-33-5z" fill="var(--coat)"/>
+    <path d="M63 42q21 10 20 48q-8 4-20 4.600q12-26 0-52.600z" fill="var(--deep)" opacity=".55"/>
+    <path d="M34 62q16 14 32 0q2 20-16 24q-18-4-16-24z" fill="var(--paw)"/>
+    <ellipse cx="37" cy="90" rx="11" ry="5.500" fill="var(--paw)"/><ellipse cx="63" cy="90" rx="11" ry="5.500" fill="var(--paw)"/>
+    <path d="M18 34L17 5Q19 0 24 4L40 14h20L76 4q5-4 7 1l-1 29q0 25-32 25T18 34z" fill="var(--coat)"/>
+    <path d="M23 20l0-11 10 8zM77 20l0-11-10 8z" fill="var(--ear)"/>
+    <g stroke="var(--stripe)" stroke-width="4" stroke-linecap="round"><path d="M50 14v10M40 16l2 8M60 16l-2 8M20 38l9 1M80 38l-9 1M22 70l8 2M21 79l8 1"/></g>
+    <ellipse cx="50" cy="46" rx="13" ry="8" fill="var(--paw)"/>
+    <path d="M28 35q7-9 14 0q-7 6-14 0zM58 35q7-9 14 0q-7 6-14 0z" fill="#f7e37a"/>
+    <ellipse cx="35" cy="34.500" rx="2.200" ry="4" fill="#22161d"/><ellipse cx="65" cy="34.500" rx="2.200" ry="4" fill="#22161d"/>
+    <path d="M46.500 42h7l-3.500 4.500z" fill="#d9566b"/><path d="M43 49q3.500 3 7 0q3.500 3 7 0" fill="none" stroke="#22161d" stroke-width="1.800" stroke-linecap="round"/>
+    <path d="M33 57q17 9 34 0l1 6q-18 9-36 0z" fill="var(--collar)"/><circle cx="50" cy="66" r="4" fill="#ffd451"/>
+  </symbol>
+</svg>
+
+<main>
+  <section class="bed" aria-label="The bed">
+    <div class="head"><h1>boop-a-doop</h1></div>
+    <div class="mattress">
+      <div id="board"><div id="cells"></div><div id="pieces"></div></div>
+    </div>
+    <div class="foot"></div>
+  </section>
+
+  <section class="side">
+    <p id="status" role="status"></p>
+    <button id="confirm" class="go" hidden>Graduate these</button>
+    <div id="players"></div>
+    <div class="row">
+      <button id="new" class="go">New game</button>
+      <button id="undo">Undo</button>
+      <button id="hint">Hint</button>
+      <button id="sound" aria-pressed="true">Sound on</button>
+    </div>
+    <div class="read">
+      <label><input type="checkbox" id="showread"> Show who the net thinks is winning</label>
+      <div id="meter" hidden><i></i><span></span></div>
+    </div>
+  </section>
+</main>
+
+<section class="rules">
+  <div>
+    <h2>How to play</h2>
+    <ol>
+      <li>Put one of your kittens or cats on any empty square. It <b>boops</b> every neighbour, yours or theirs, one square directly away, diagonals included.</li>
+      <li>A piece with another piece right behind it stays put. Booped pieces don't boop others. Kittens can't boop cats.</li>
+      <li>Anything booped off the bed goes back to its owner.</li>
+      <li>Three of your own in a row graduate: they leave the bed and the kittens return as cats. Any cats in the line just come back.</li>
+      <li><b>Three cats in a row wins.</b> So does having all eight of your cats on the bed.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>The fiddly bits</h2>
+    <ul>
+      <li>Lines are checked after all the booping, and only for the player whose turn it is. If you line up the other player's pieces, it counts only if it is still there at the end of their turn.</li>
+      <li>With more than three in a row, or several lines, you choose one set of three.</li>
+      <li>If all eight of your pieces are out with no line, you must lift one. A kitten graduates; a cat just comes back.</li>
+    </ul>
+    <h2>The bots</h2>
+    <p id="about"></p>
+  </div>
+</section>
+<footer>A fan-made version of boop., designed by Scott Brady and published by Smirk &amp; Dagger. If you like it, the real one has a real quilt.</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/net.js"></script>
+<script src="js/search.js"></script>
+<script src="js/weights.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

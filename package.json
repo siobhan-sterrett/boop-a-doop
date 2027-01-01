@@ -1,0 +1,10 @@
+{
+  "name": "boop-a-doop",
+  "private": true,
+  "description": "boop. in the browser, with a small neural net that taught itself to play",
+  "scripts": {
+    "test": "node --test",
+    "train": "node train/train.js",
+    "arena": "node train/arena.js"
+  }
+}

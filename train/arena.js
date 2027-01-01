@@ -20,7 +20,7 @@ if (!isMainThread) {
   for (let k = 0; k < 4; k++) {
     const w = new Worker(__filename, { argv: process.argv.slice(2) });
     const go = () => next >= 0 ? w.postMessage(next--) : w.terminate();
-    w.on('message', ({ i, r }) => { const [a, b, g] = pairs[i]; console.log(`${a} vs ${b}: ${(100 * r.score).toFixed(1)}% (${r.w}W ${r.d}D ${r.l}L of ${g}, ${r.plies.toFixed(0)} turns each)`); go(); });
+    w.on('message', ({ i, r }) => { const [a, b, g] = pairs[i]; console.log(`${a} vs ${b}: ${(100 * r.score).toFixed(1)}% (${r.w}W ${r.d}D ${r.l}L of ${g}, ${r.plies.toFixed(0)} turns per game)`); go(); });
     go();
   }
 }

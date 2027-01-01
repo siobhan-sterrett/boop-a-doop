@@ -1,5 +1,5 @@
 // Self-play training, TD(lambda) style, in plain Node. No dependencies.
-//   node train/train.js --minutes 30
+//   node train/train.js --minutes 35
 // Every worker plays the net against itself and immediately learns from the game.
 // All workers share one weight array without locks ("Hogwild").
 // Nothing but the rules and the final result goes in: no human games, no heuristics.
@@ -58,8 +58,8 @@ if (!isMainThread) {
   }
 } else {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-  const minutes = +arg('minutes', 30), workers = +arg('workers', os.cpus().length), lambda = +arg('lambda', 0.7);
-  const lr0 = +arg('lr', 0.01), lr1 = +arg('lr-end', 0.0005), t0 = +arg('temp', 0.1), t1 = +arg('temp-end', 0.03);
+  const minutes = +arg('minutes', 35), workers = +arg('workers', os.cpus().length), lambda = +arg('lambda', 0.8);
+  const lr0 = +arg('lr', 0.05), lr1 = +arg('lr-end', 0.001), t0 = +arg('temp', 0.02), t1 = +arg('temp-end', 0.01);
   const out = path.resolve(arg('out', path.join(__dirname, 'runs', 'latest')));
   const P = require('./players.js');
   fs.mkdirSync(out, { recursive: true });

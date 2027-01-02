@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometry that calculates</title>
+<meta name="claude:search" content="A set of interactive demonstrations of geometric machines that do arithmetic: compass and straightedge constructions that add, multiply, divide and take square roots; an illustrated walk through why an angle of 60 degrees cannot be trisected, with Archimedes' marked-ruler trick; an origami fold that solves cubic equations; and gear trains and a rack-and-pinion adder. Drag, slide and step through each construction on clean white drafting-style diagrams in blue and pink.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111318);--ink:light-dark(#15171c,#e8e9ee);--mute:light-dark(#5b6070,#9ba1ae);
+--rule:light-dark(#d9dce3,#2c3039);--panel:light-dark(#f1f3f8,#191c23);--blue:light-dark(#2246c7,#8aa3ff);
+--pink:light-dark(#d81b60,#ff6f9c);--paper:light-dark(#ffffff,#22262f);--flap:light-dark(#dfe6ff,#2b3760);
+--head:light-dark(#2246c7,#1a2a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+header.band{background:var(--head);color:#fff;padding-bottom:22px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,38px);max-width:26ch}
+h3{font-size:22px;margin-top:36px}
+p{margin:0 0 14px;max-width:68ch}
+header p{color:#e4e9ff;font-size:17px}
+nav{display:flex;gap:8px;overflow-x:auto;margin-top:18px;padding-bottom:4px}
+nav a{flex:none;color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:999px;padding:8px 14px;font-size:15px}
+nav a:hover,nav a:focus-visible{background:#ffffff22}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:start;margin-top:18px}
+.demo.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:860px){.demo,.demo.even{grid-template-columns:minmax(0,1fr)}}
+.fig{width:100%;display:block;background:var(--bg);border:1px solid var(--rule);border-radius:10px;touch-action:none;user-select:none}
+.alt .fig{background:var(--bg)}
+#cs{height:clamp(320px,46vw,480px)}
+.side label{display:block;font-weight:500;margin:14px 0 2px}
+.side label span{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+input[type=number]{font:16px Inter,sans-serif;width:100%;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+select{font:16px Inter,sans-serif;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+button.go{background:var(--pink);border-color:var(--pink);color:#fff}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cap{margin-top:14px;min-height:5.2em;font-size:16px}
+.cap b{color:var(--pink)}
+.big{font-family:Spectral,Georgia,serif;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:8px}
+.small{font-size:14px;color:var(--mute)}
+.eq{font-family:Spectral,Georgia,serif;font-size:21px}
+.ok{color:var(--pink);font-weight:600}
+ol.proof{padding-left:1.3em;margin:0}
+ol.proof li{margin-bottom:16px;max-width:64ch}
+ol.proof li b{display:block;font-size:17px}
+.ladder{display:grid;gap:6px;margin:6px 0 20px}
+.ladder div{display:flex;align-items:center;gap:10px}
+.ladder i{display:block;height:26px;background:var(--blue);border-radius:4px}
+.ladder .no i{background:var(--pink)}
+.ladder span{font-size:14px;white-space:nowrap}
+.roots{display:grid;gap:4px;margin:6px 0 8px}
+.roots div{display:grid;grid-template-columns:4.2em minmax(0,1fr) 5.6em;align-items:center;gap:10px;font-variant-numeric:tabular-nums;font-size:15px}
+.roots .bar{position:relative;height:18px;border-left:2px solid var(--ink)}
+.roots .bar i{position:absolute;top:2px;height:14px;background:var(--pink);border-radius:2px}
+.fig text{font-family:Inter,sans-serif}
+.k0{stroke:var(--blue);stroke-width:1.3;fill:none}
+.k1{stroke:var(--pink);stroke-width:2.4;fill:none}
+.ax{stroke:var(--ink);stroke-width:1.6}
+.tk{stroke:var(--mute);stroke-width:1}
+.tl{fill:var(--mute);font-size:12px}
+.pl{fill:var(--ink);font-size:15px;font-weight:600}
+.plr{fill:var(--pink);font-size:17px;font-weight:700}
+.pt{fill:var(--ink)}.ptn{fill:var(--pink)}
+.nsv *{vector-effect:non-scaling-stroke}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:24px}
+.cards p{font-size:15px}
+.cards h4{margin:0 0 6px;font-size:16px}
+footer{border-top:1px solid var(--rule)}
+footer p{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Geometry that calculates</h1>
+<p>Four machines that do arithmetic with shapes instead of digits: the compass, the fold, the marked ruler and the gear. Each one below is live — slide, drag and step through it.</p>
+<nav aria-label="Sections"><a href="#construct">Compass and straightedge</a><a href="#trisect">Why 60° can't be trisected</a><a href="#fold">Origami solves cubics</a><a href="#gears">Gears multiply and add</a></nav>
+</div></header>
+
+<section class="band" id="construct"><div class="in">
+<h2>A compass and straightedge can add, multiply, divide and take square roots</h2>
+<p>Mark 0 and 1 on a line, then any two lengths a and b. Every operation below uses only two moves: draw a line through two points, and draw a circle about one point through another. Nothing is measured; the faint ticks are only there so you can check the answer.</p>
+<div class="demo">
+<div class="side">
+<div class="row" id="ops" role="group" aria-label="Operation">
+<button data-op="add">a + b</button><button data-op="sub">a − b</button><button data-op="mul" aria-pressed="true">a × b</button><button data-op="div">a ÷ b</button><button data-op="sqrt">√a</button>
+</div>
+<label for="ca">a = <span id="cav"></span></label><input type="range" id="ca" min="0.3" max="3.5" step="0.05" value="2.2">
+<label for="cb" id="cbl">b = <span id="cbv"></span></label><input type="range" id="cb" min="0.5" max="3" step="0.05" value="1.5">
+<div class="row"><button id="cprev">Back</button><button id="cnext">Next step</button><button id="cplay" class="go">Replay</button></div>
+<div class="small" id="cstep" style="margin-top:12px"></div>
+<div class="cap" id="ccap" aria-live="polite"></div>
+<div class="big" id="cres"></div>
+</div>
+<svg id="cs" class="fig" role="img" aria-label="Compass and straightedge construction"></svg>
+</div>
+<p style="margin-top:22px">Look at what each step really is. Two lines cross where a pair of linear equations agree; a line meets a circle, or two circles meet, where a quadratic equation is solved. So with a compass you can reach exactly the numbers you can write using whole numbers, the four operations, and square roots, nested as deep as you like. That single observation is the whole engine of the impossibility proof.</p>
+</div></section>
+
+<section class="band alt" id="trisect"><div class="in">
+<h2>Trisecting 60° would mean solving a cubic with square roots — which can't be done</h2>
+<p>Some angles can be trisected with a compass: 90° splits into three 30° angles, easily built. The theorem says there is no recipe that works for <em>every</em> angle, and one counterexample is enough. Slide through the angles a compass can already make.</p>
+<div class="demo even">
+<div class="side">
+<label for="th">Angle θ = <span id="thv"></span></label><input type="range" id="th" min="3" max="180" step="3" value="60">
+<p class="eq" id="theq" style="margin-top:10px"></p>
+<p id="thverd" aria-live="polite"></p>
+<p class="small">Whole-degree angles a compass can build are exactly the multiples of 3° (3° = 18° − 15°, from the pentagon and the triangle; 1° would give a regular 360-gon, which Gauss and Wantzel ruled out). So θ can be trisected exactly when θ/3 is again a multiple of 3°.</p>
+</div>
+<svg id="ang" class="fig nsv" viewBox="-1.3 -1.22 2.6 1.5" role="img" aria-label="Angle θ and its third"></svg>
+</div>
+
+<h3>The proof, in five steps</h3>
+<div class="demo even">
+<ol class="proof">
+<li><b>Every construction is arithmetic with square roots.</b>Call a number constructible if a compass and straightedge can mark it, starting from 0 and 1. Each new point comes from crossing two lines (linear equations) or a line or circle with a circle (one quadratic). So every new coordinate is built from old ones by +, −, ×, ÷ and at most one new square root.</li>
+<li><b>Each square root can only double the degree.</b>The degree of a number is the lowest degree of a whole-number polynomial it solves: √2 has degree 2, ∛2 has degree 3. Adjoining a square root multiplies the size of your number system by 1 or 2, and sizes multiply up a tower (the tower law). So everything constructible lives at some rung 2ᵏ of the ladder, and its own degree divides 2ᵏ — it is a power of 2.</li>
+<li><b>Trisecting 60° means building cos 20°.</b>Given 20°, drop a perpendicular and you have the length cos 20°. The triple-angle identity cos 3φ = 4cos³φ − 3cos φ, with 3φ = 60° and cos 60° = ½, says x = cos 20° solves <span class="eq">8x³ − 6x − 1 = 0</span>.</li>
+<li><b>That cubic cannot be factored.</b>If it had a fraction p/q as a root (in lowest terms), p would divide 1 and q would divide 8 — only eight candidates, all checked on the right, none zero. A cubic that factors must have a linear factor, hence a rational root; so this one doesn't, and cos 20° has degree exactly 3.</li>
+<li><b>3 is not a power of 2.</b>So cos 20° is not constructible, neither is 20°, and 60° cannot be trisected. The same argument with x³ − 2 = 0 shows the cube cannot be doubled.</li>
+</ol>
+<div>
+<p class="small" style="margin-bottom:4px">The degrees a compass can reach</p>
+<div class="ladder" id="ladder"></div>
+<p class="small" style="margin-bottom:4px">8x³ − 6x − 1 at every possible rational root</p>
+<div class="roots" id="roots"></div>
+<p class="small">Every bar starts from zero, and none of them is zero. The real roots are cos 20°, cos 140° and cos 260° — all of degree 3.</p>
+</div>
+</div>
+
+<h3>Archimedes' escape: a ruler with two marks</h3>
+<p>Allow one extra move — slide a ruler, marked with two dots one radius apart, until it passes through a point with one dot on a line and the other on a circle — and trisection becomes easy. Drag the point D along the line until the ruler's second mark lands exactly on the circle. Then the angle at D is exactly θ/3. This sliding move (a <em>neusis</em>) amounts to solving a cubic, which is why the proof above doesn't apply to it.</p>
+<div class="demo">
+<div class="side">
+<label for="nt">Angle θ = <span id="ntv"></span></label><input type="range" id="nt" min="15" max="170" step="1" value="75">
+<label for="nd">Distance from D to the centre = <span id="ndv"></span></label><input type="range" id="nd" min="1.02" max="3" step="0.001" value="1.45">
+<div class="row"><button id="nsnap" class="go">Slide until it fits</button></div>
+<div class="cap" id="ncap" aria-live="polite"></div>
+</div>
+<svg id="nz" class="fig nsv" viewBox="-3.25 -1.3 4.6 2.5" role="img" aria-label="Archimedes' neusis trisection"></svg>
+</div>
+</div></section>
+
+<section class="band" id="fold"><div class="in">
+<h2>One origami fold solves a cubic equation</h2>
+<p>Folding a point onto a line always makes a crease tangent to a parabola — the point is its focus, the line its directrix. Folding two points onto two lines <em>at once</em> asks for a line tangent to two parabolas, and the slopes of those common tangents are the roots of a cubic. Drag the blue point along the blue line (or use the slider) and watch where the pink point lands. When it lands on the pink line, the crease's slope t is a root.</p>
+<div class="demo">
+<div class="side">
+<div class="row" id="omodes" role="group" aria-label="Problem">
+<button data-m="tri" aria-pressed="true">Trisect an angle</button><button data-m="cube">Double the cube</button><button data-m="free">Any cubic</button>
+</div>
+<div id="otri"><label for="oth">Angle θ = <span id="othv"></span></label><input type="range" id="oth" min="10" max="170" step="1" value="60"></div>
+<div id="ofree" hidden>
+<label for="oA">A = <span id="oAv"></span></label><input type="range" id="oA" min="-2.5" max="2.5" step="0.05" value="0">
+<label for="oB">B = <span id="oBv"></span></label><input type="range" id="oB" min="-2.5" max="2.5" step="0.05" value="-2">
+<label for="oC">C = <span id="oCv"></span></label><input type="range" id="oC" min="-2.5" max="2.5" step="0.05" value="0.5">
+</div>
+<p class="eq" id="ocub" style="margin-top:14px"></p>
+<label for="ot">Slope of the crease t = <span id="otv"></span></label><input type="range" id="ot" min="-3" max="3" step="0.001" value="1.55">
+<div class="small" style="margin-top:6px">Folds that work:</div>
+<div class="row" id="oroots"></div>
+<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px;font-weight:400"><input type="checkbox" id="opar" style="width:20px;height:20px"> Show the two parabolas</label>
+<div class="cap" id="ocap" aria-live="polite"></div>
+</div>
+<svg id="of" class="fig nsv" viewBox="-6.4 -6.4 12.8 12.8" role="img" aria-label="Origami fold solving a cubic"></svg>
+</div>
+<div class="cards">
+<div><h4>Why a cubic</h4><p>Point 1 sits at (0, 1) and line 1 is y = −1, so every crease that lands point 1 on line 1 is y = tx − t². Point 2 and line 2 are placed (focus at (C − A, B), line x = −A − C) so that the same crease also lands point 2 exactly when t³ + At² + Bt + C = 0.</p></div>
+<div><h4>Trisecting by folding</h4><p>With A = 0, B = −3 and C = −2cos θ, the roots are 2cos(θ/3) and its two partners 2cos(θ/3 ± 120°). One fold gives you cos(θ/3), which is the trisected angle.</p></div>
+<div><h4>The seven axioms</h4><p>The Huzita–Justin axioms list every single fold that lines up points and lines. Six of them can do no more than a compass. This one — point onto line and point onto line, simultaneously — is the sixth, and it's what lifts origami from square roots to cube roots.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="gears"><div class="in">
+<h2>Gears multiply by ratios and add with a floating pinion</h2>
+<p>Two meshing gears turn at speeds inversely proportional to their tooth counts, so each pair multiplies by a fraction. Stack pairs on shared axles and the fractions multiply. Clockmakers and orrery builders had to hit awkward ratios with whole tooth counts — Huygens used continued fractions to choose his planetarium's gears — and you can do the same below.</p>
+<div class="demo">
+<div class="side">
+<div class="row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+<div><label for="n1">Driver</label><input type="number" id="n1" min="8" max="150" value="22"></div>
+<div><label for="n2">Driven</label><input type="number" id="n2" min="8" max="150" value="14"></div>
+<div><label for="n3">Second driver</label><input type="number" id="n3" min="8" max="150" value="40"></div>
+<div><label for="n4">Output</label><input type="number" id="n4" min="8" max="150" value="20"></div>
+</div>
+<p class="eq" id="geq" style="margin-top:14px"></p>
+<div class="row"><button id="gplay" class="go">Pause</button><button id="greset">Reset counters</button></div>
+<p class="small" id="gcount" style="margin-top:8px"></p>
+<label for="gtarget">Aim for a ratio</label>
+<select id="gtarget"><option value="pi">π ≈ 3.14159</option><option value="sqrt2">√2 ≈ 1.41421</option><option value="phi">Golden ratio ≈ 1.61803</option><option value="e">e ≈ 2.71828</option><option value="moon">Days per lunar month ≈ 29.5306</option></select>
+<div class="roots" id="gconv" style="margin-top:10px"></div>
+</div>
+<svg id="gt" class="fig" role="img" aria-label="Two-stage gear train"></svg>
+</div>
+
+<h3>Adding with a rack and pinion</h3>
+<p>Put a free gear between two toothed bars. Move the top bar by a and the bottom bar by b: the gear's axle moves by exactly (a + b)/2, and the gear turns by an amount proportional to a − b. Drag either bar or use the sliders. This is the same differential that lets a car's wheels turn at different speeds, and that naval fire-control computers used to add ranges and corrections.</p>
+<div class="demo">
+<div class="side">
+<label for="ra">Top bar moves a = <span id="rav"></span></label><input type="range" id="ra" min="-5" max="5" step="0.05" value="2">
+<label for="rb">Bottom bar moves b = <span id="rbv"></span></label><input type="range" id="rb" min="-5" max="5" step="0.05" value="1.5">
+<div class="big" id="rsum"></div>
+<p class="small" id="rdiff"></p>
+</div>
+<svg id="ra2" class="fig" viewBox="-300 -118 600 296" role="img" aria-label="Rack and pinion adder"></svg>
+</div>
+</div></section>
+
+<footer class="band"><div class="in"><p>All four constructions are drawn from exact formulas in your browser; the compass results are placed where the construction lands, not where the answer is computed.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fx=(x,d=2)=>{let v=+(+x).toFixed(d);if(Object.is(v,-0))v=0;return v.toFixed(d)};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svgPt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],addv=(p,q)=>[p[0]+q[0],p[1]+q[1]],len=v=>Math.hypot(v[0],v[1]);
+const D2R=Math.PI/180;
+
+/* ============ 1. Compass and straightedge ============ */
+const CS={op:'mul',k:99,timer:0};
+const arcPts=sh=>{let a0=sh.a0,a1=sh.a1;if(sh.to){const g=Math.atan2(sh.to[1]-sh.c[1],sh.to[0]-sh.c[0]);a0=g-sh.s;a1=g+sh.s}const o=[];for(let i=0;i<=28;i++){const t=a0+(a1-a0)*i/28;o.push([sh.c[0]+sh.r*Math.cos(t),sh.c[1]+sh.r*Math.sin(t)])}return o};
+function build(op,a,b){
+ const O=[0,0],A=[a,0],B=[b,0],U=[1,0],th=0.62,dr=[Math.cos(th),Math.sin(th)],on=r=>[dr[0]*r,dr[1]*r];
+ const base=[{t:'pt',p:O,l:'0'},{t:'pt',p:U,l:'1'},{t:'pt',p:A,l:'a'}];
+ if(op!=='sqrt')base.push({t:'pt',p:B,l:'b'});
+ let S,v,eq;
+ if(op==='add'||op==='sub'){
+  v=op==='add'?a+b:a-b;const rl=op==='add'?'a+b':'a−b';eq=`${fx(a)} ${op==='add'?'+':'−'} ${fx(b)} = ${fx(v)}`;
+  S=[
+   ['Open the compass from 0 to b. The compass now holds the length b.',[{t:'seg',p:O,q:B},{t:'arc',c:O,r:b,to:B,s:.6}]],
+   ['Keep that opening, set the point on a and swing a full circle.',[{t:'circ',c:A,r:b}]],
+   [op==='add'?'The circle crosses the line a distance b beyond a: that crossing is <b>a + b</b>.':'The circle crosses the line a distance b back from a: that crossing is <b>a − b</b>.',[{t:'pt',p:[v,0],l:rl,res:1}]]
+  ];
+ }else if(op==='mul'||op==='div'){
+  const U2=on(1),B2=on(b),P=op==='mul'?U2:B2,Q=op==='mul'?B2:U2,X=addv(A,sub(Q,P));
+  v=op==='mul'?a*b:a/b;eq=`${fx(a)} ${op==='mul'?'×':'÷'} ${fx(b)} = ${fx(v)}`;
+  S=[
+   ['Draw any second ray out of 0, at whatever angle you like.',[{t:'ray',p:O,q:dr}]],
+   ['With the compass, copy the lengths 1 and b from the line onto the ray, giving 1′ and b′.',[{t:'arc',c:O,r:1,to:U2,s:.3},{t:'arc',c:O,r:b,to:B2,s:.3},{t:'pt',p:U2,l:'1′'},{t:'pt',p:B2,l:'b′'}]],
+   [`Join ${op==='mul'?'1′':'b′'} to a with the straightedge.`,[{t:'line',p:P,q:A}]],
+   [`Through ${op==='mul'?'b′':'1′'}, draw the parallel to that line. Two compass arcs complete a parallelogram, and its far side is the parallel.`,[{t:'arc',c:Q,r:len(sub(A,P)),to:X,s:.2},{t:'arc',c:A,r:len(sub(Q,P)),to:X,s:.2},{t:'line',p:Q,q:X}]],
+   [op==='mul'?'The parallel meets the line at <b>a × b</b>. The two triangles are similar, so a·b is to b as a is to 1.':'The parallel meets the line at <b>a ÷ b</b>. The two triangles are similar, so a/b is to 1 as a is to b.',[{t:'pt',p:[v,0],l:op==='mul'?'a·b':'a/b',res:1}]]
+  ];
+ }else{
+  const M1=[-1,0],L=a+1,m=[(a-1)/2,0],h=L*Math.sqrt(3)/2,T=[m[0],h],Bt=[m[0],-h],r3=Math.sqrt(3),H=[0,Math.sqrt(a)];
+  v=Math.sqrt(a);eq=`√${fx(a)} = ${fx(v)}`;
+  S=[
+   ['Swing the unit circle round 0 to mark −1 on the far side.',[{t:'arc',c:O,r:1,to:M1,s:.5},{t:'pt',p:M1,l:'−1'}]],
+   ['Find the middle of the segment from −1 to a: equal circles from both ends, then join the two places they cross.',[{t:'arc',c:M1,r:L,to:T,s:.2},{t:'arc',c:M1,r:L,to:Bt,s:.2},{t:'arc',c:A,r:L,to:T,s:.2},{t:'arc',c:A,r:L,to:Bt,s:.2},{t:'line',p:T,q:Bt},{t:'pt',p:m,l:'m'}]],
+   ['Draw the circle centred at m with that segment as its diameter.',[{t:'circ',c:m,r:L/2}]],
+   ['Raise the perpendicular at 0, by the same equal-circles trick from −1 and 1.',[{t:'arc',c:M1,r:2,to:[0,r3],s:.2},{t:'arc',c:U,r:2,to:[0,r3],s:.2},{t:'line',p:O,q:[0,1]}]],
+   ['It meets the circle at height h. An angle in a semicircle is a right angle, so h is the geometric mean of 1 and a: h² = 1 × a.',[{t:'pt',p:H,l:'h'}]],
+   ['Swing h down onto the line: that point is <b>√a</b>.',[{t:'arc',c:O,r:v,a0:0,a1:Math.PI/2},{t:'pt',p:[v,0],l:'√a',res:1}]]
+  ];
+ }
+ return {base,S:S.map(([c,sh])=>({c,sh})),v,eq};
+}
+function drawCS(){
+ const svg=$('cs'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const a=+$('ca').value,b=+$('cb').value,R=build(CS.op,a,b),n=R.S.length;
+ CS.k=Math.max(0,Math.min(CS.k,n));
+ $('cav').textContent=fx(a);$('cbv').textContent=fx(b);
+ const all=[...R.base,...R.S.flatMap(s=>s.sh)],xs=[0,1],ys=[0,0.4];
+ for(const sh of all){
+  if(sh.t==='pt'){xs.push(sh.p[0]);ys.push(sh.p[1])}
+  if(sh.t==='circ'){xs.push(sh.c[0]-sh.r,sh.c[0]+sh.r);ys.push(sh.c[1]-sh.r,sh.c[1]+sh.r)}
+  if(sh.t==='arc')for(const p of arcPts(sh)){xs.push(p[0]);ys.push(p[1])}
+ }
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const s=Math.min((W-60)/(x1-x0),(H-70)/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ const P=p=>[W/2+(p[0]-cx)*s,H/2-(p[1]-cy)*s];
+ let lines='',pts='';
+ const [,ay]=P([0,0]);
+ lines+=`<line class="ax" x1="0" x2="${W}" y1="${ay}" y2="${ay}"/>`;
+ for(let i=Math.floor(x0-2);i<=Math.ceil(x1+2);i++){const [tx]=P([i,0]);for(let j=1;j<4;j++){const [qx]=P([i+j/4,0]);lines+=`<line class="tk" x1="${qx}" x2="${qx}" y1="${ay}" y2="${ay+4}"/>`}lines+=`<line class="tk" x1="${tx}" x2="${tx}" y1="${ay}" y2="${ay+9}"/><text class="tl" x="${tx}" y="${ay+24}" text-anchor="middle">${i}</text>`}
+ const shape=(sh,cls,now)=>{
+  switch(sh.t){
+   case 'seg':{const [a1,b1]=P(sh.p),[a2,b2]=P(sh.q);return `<line class="${cls}" x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke-dasharray="5 4"/>`}
+   case 'line':case 'ray':{const d=sub(sh.q,sh.p),l=len(d),u=[d[0]/l,d[1]/l],e=40,A1=P(sh.t==='ray'?sh.p:[sh.p[0]-u[0]*e,sh.p[1]-u[1]*e]),A2=P([sh.p[0]+u[0]*e,sh.p[1]+u[1]*e]);return `<line class="${cls}" x1="${A1[0]}" y1="${A1[1]}" x2="${A2[0]}" y2="${A2[1]}"/>`}
+   case 'circ':{const [c1,c2]=P(sh.c);return `<circle class="${cls}" cx="${c1}" cy="${c2}" r="${sh.r*s}"/>`}
+   case 'arc':return `<polyline class="${cls}" points="${arcPts(sh).map(P).map(q=>q.join(',')).join(' ')}"/>`;
+   case 'pt':{const [p1,p2]=P(sh.p),onAx=Math.abs(sh.p[1])<1e-9,tx=onAx?p1:p1+9,ty=onAx?p2-11:p2-9;
+    pts+=`<circle class="${now||sh.res?'ptn':'pt'}" cx="${p1}" cy="${p2}" r="${sh.res?6:4}"/><text class="${sh.res?'plr':'pl'}" x="${tx}" y="${ty}" text-anchor="${onAx?'middle':'start'}">${sh.l}</text>`;return ''}
+  }
+ };
+ R.base.forEach(sh=>shape(sh,'k0',0));
+ R.S.slice(0,CS.k).forEach((st,i)=>{const now=i===CS.k-1;st.sh.forEach(sh=>lines+=shape(sh,now?'k1':'k0',now))});
+ svg.innerHTML=lines+pts;
+ $('cstep').textContent=CS.k===0?`Start · ${n} steps`:`Step ${CS.k} of ${n}`;
+ $('ccap').innerHTML=CS.k===0?(CS.op==='sqrt'?'Given: the points 0, 1 and a.':'Given: the points 0, 1, a and b on a line.'):R.S[CS.k-1].c;
+ $('cres').textContent=CS.k===n?R.eq:'';
+ $('cprev').disabled=CS.k===0;$('cnext').disabled=CS.k===n;
+}
+const stopPlay=()=>{clearInterval(CS.timer);CS.timer=0};
+$('ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopPlay();CS.op=b.dataset.op;CS.k=99;
+ for(const x of $('ops').children)x.setAttribute('aria-pressed',x===b);
+ const sq=CS.op==='sqrt';$('cb').disabled=sq;$('cbl').style.opacity=sq?.4:1;drawCS()});
+$('cprev').onclick=()=>{stopPlay();CS.k--;drawCS()};
+$('cnext').onclick=()=>{stopPlay();CS.k++;drawCS()};
+$('cplay').onclick=()=>{stopPlay();CS.k=0;drawCS();CS.timer=setInterval(()=>{CS.k++;drawCS();if(CS.k>=build(CS.op,1,1).S.length)stopPlay()},1500)};
+['ca','cb'].forEach(i=>$(i).addEventListener('input',drawCS));
+const roCS=new ResizeObserver(drawCS);roCS.observe($('cs'));
+
+/* ============ 2. Trisection ============ */
+function drawAng(){
+ const t=+$('th').value,r=t*D2R,th=r/3,c=Math.cos(r);
+ $('thv').textContent=t+'°';
+ $('theq').innerHTML=`cos ${t}° = ${fx(c,4)}, so x = cos ${fx(t/3,t%3?2:0)}° must solve 4x³ − 3x = ${fx(c,4)}`;
+ const ok=t%9===0;
+ $('thverd').innerHTML=ok?`<span class="ok">Trisectable.</span> θ/3 = ${t/3}° is a multiple of 3°, so a compass can build it directly.`:`<span class="ok">Not trisectable with compass and straightedge.</span> θ/3 = ${t/3}° is not a multiple of 3°, so the cubic above has no solution built from square roots.`;
+ const P=a=>[Math.cos(a),-Math.sin(a)];
+ const arc=(a,rr)=>{let p='';for(let i=0;i<=30;i++){const q=P(a*i/30);p+=`${q[0]*rr},${q[1]*rr} `}return p};
+ const A=P(r),T=P(th);
+ $('ang').innerHTML=`<line class="ax" x1="-1.25" x2="1.25" y1="0" y2="0"/>
+ <polyline class="k0" points="${arc(Math.PI,1)}" stroke-dasharray="4 4"/>
+ <polyline class="k0" points="${arc(r,.42)}"/><polyline class="k1" points="${arc(th,.62)}"/>
+ <line class="k0" x1="0" y1="0" x2="${A[0]}" y2="${A[1]}" style="stroke-width:2.4"/>
+ <line class="k1" x1="0" y1="0" x2="${T[0]}" y2="${T[1]}" stroke-dasharray="${ok?'none':'6 5'}"/>
+ <line class="tk" x1="${A[0]}" y1="${A[1]}" x2="${A[0]}" y2="0" stroke-dasharray="3 3"/>
+ <circle class="pt" cx="${A[0]}" cy="0" r=".022"/>
+ <text class="pl" style="font-size:.1px" x="${A[0]}" y=".13" text-anchor="middle">cos θ</text>
+ <text class="pl" style="font-size:.11px;fill:var(--blue)" x="${P(r/2)[0]*.3}" y="${P(r/2)[1]*.3+.04}" text-anchor="middle">θ</text>
+ <text class="plr" style="font-size:.11px" x="${P(th*1.4)[0]*.76}" y="${P(th*1.4)[1]*.76+.04}" text-anchor="middle">θ/3</text>`;
+}
+$('th').addEventListener('input',drawAng);drawAng();
+
+$('ladder').innerHTML=[1,2,4,8,16].map(d=>`<div><i style="width:${d/16*70}%"></i><span>degree ${d}${d===1?' — fractions':d===2?' — one square root, like √2':''}</span></div>`).join('')
+ +`<div class="no"><i style="width:${3/16*70}%"></i><span>cos 20° needs 3 — divides no rung</span></div>`;
+{
+ const cands=[[1,1],[-1,1],[1,2],[-1,2],[1,4],[-1,4],[1,8],[-1,8]];
+ const rows=cands.map(([p,q])=>{const x=p/q,v=8*x**3-6*x-1;return {l:q===1?`${p}`:`${p<0?'−':''}1/${q}`,v}});
+ const mx=Math.max(...rows.map(r=>Math.abs(r.v)));
+ $('roots').innerHTML=rows.map(r=>`<div><span>x = ${r.l}</span><span class="bar" style="border-left:none"><i style="left:${r.v<0?50-Math.abs(r.v)/mx*50:50}%;width:${Math.abs(r.v)/mx*50}%"></i><i style="left:50%;width:2px;background:var(--ink);top:0;height:18px"></i></span><span>${r.v<0?'−':''}${fx(Math.abs(r.v),3)}</span></div>`).join('');
+}
+
+/* ---- neusis ---- */
+const NZ={drag:false};
+const nf=(d,A)=>{const D=[-d,0],u=sub(A,D);return (d*d-1)/len(u)-1};
+function drawNZ(){
+ const th=+$('nt').value*D2R,d=+$('nd').value,A=[Math.cos(th),Math.sin(th)],D=[-d,0],u=sub(A,D),L=len(u),e=[u[0]/L,u[1]/L];
+ const s0=(d*d-1)/(L*L),Pp=addv(D,[u[0]*s0,u[1]*s0]),M=addv(D,e),gap=s0*L-1,angD=Math.atan2(A[1],A[0]+d);
+ $('ntv').textContent=$('nt').value+'°';$('ndv').textContent=fx(d,3);
+ const Y=p=>`${p[0]},${-p[1]}`,nrm=[-e[1],e[0]],w=.07;
+ const R0=addv(D,[-e[0]*.15,-e[1]*.15]),R1=addv(D,[e[0]*3.4,e[1]*3.4]);
+ const rul=[addv(R0,[nrm[0]*w,nrm[1]*w]),addv(R1,[nrm[0]*w,nrm[1]*w]),addv(R1,[-nrm[0]*w,-nrm[1]*w]),addv(R0,[-nrm[0]*w,-nrm[1]*w])];
+ const fit=Math.abs(gap)<.004;
+ const arcD=(()=>{let p='';for(let i=0;i<=20;i++){const a=angD*i/20;p+=`${D[0]+.55*Math.cos(a)},${-.55*Math.sin(a)} `}return p})();
+ const arcO=(()=>{let p='';for(let i=0;i<=30;i++){const a=th*i/30;p+=`${.28*Math.cos(a)},${-.28*Math.sin(a)} `}return p})();
+ const tick=(p,c)=>`<line class="${c}" x1="${p[0]+nrm[0]*.12}" y1="${-(p[1]+nrm[1]*.12)}" x2="${p[0]-nrm[0]*.12}" y2="${-(p[1]-nrm[1]*.12)}" style="stroke-width:3"/>`;
+ $('nz').innerHTML=`<line class="ax" x1="-3.3" x2="1.3" y1="0" y2="0"/>
+ <circle class="k0" cx="0" cy="0" r="1"/>
+ <line class="k0" x1="0" y1="0" x2="${A[0]}" y2="${-A[1]}" style="stroke-width:2"/>
+ <polyline class="k0" points="${arcO}"/>
+ <polygon points="${rul.map(Y).join(' ')}" style="fill:var(--ink);fill-opacity:.1;stroke:var(--ink);stroke-width:1"/>
+ <polyline class="k1" points="${arcD}"/>
+ ${tick(D,'k1')}${tick(M,'k1')}
+ <circle class="pt" cx="${Pp[0]}" cy="${-Pp[1]}" r=".035" style="fill:var(--blue)"/>
+ <circle class="pt" cx="0" cy="0" r=".03"/><circle class="pt" cx="${A[0]}" cy="${-A[1]}" r=".035"/>
+ <circle class="ptn" cx="${D[0]}" cy="0" r=".07" style="cursor:grab"/>
+ <text class="pl" style="font-size:.14px" x="${D[0]}" y=".25" text-anchor="middle">D</text>
+ <text class="pl" style="font-size:.14px" x=".02" y=".2">O</text>
+ <text class="pl" style="font-size:.14px" x="${A[0]+.06}" y="${-A[1]-.06}">A</text>
+ <text class="pl" style="font-size:.12px;fill:var(--blue)" x="${.42*Math.cos(th/2)}" y="${-.42*Math.sin(th/2)+.04}" text-anchor="middle">θ</text>
+ <text class="plr" style="font-size:.12px" x="${D[0]+.75*Math.cos(angD/2)}" y="${-.75*Math.sin(angD/2)+.05}" text-anchor="middle">${fx(angD/D2R,1)}°</text>`;
+ $('ncap').innerHTML=fit?`<span class="ok">It fits.</span> The marked length from D to the circle equals the radius, and the angle at D is ${fx(angD/D2R,2)}° — exactly θ/3 = ${fx(th/D2R/3,2)}°. (Isosceles triangles: the angle doubles at the circle, then the outer angle at O adds up to 3 × the angle at D.)`:`The second mark is ${fx(Math.abs(gap),3)} ${gap>0?'outside':'inside'} the circle. Angle at D: ${fx(angD/D2R,1)}°; the target is θ/3 = ${fx(th/D2R/3,1)}°.`;
+}
+$('nsnap').onclick=()=>{const th=+$('nt').value*D2R,A=[Math.cos(th),Math.sin(th)];let lo=1.0001,hi=3;for(let i=0;i<60;i++){const m=(lo+hi)/2;nf(m,A)>0?hi=m:lo=m}$('nd').value=(lo+hi)/2;drawNZ()};
+['nt','nd'].forEach(i=>$(i).addEventListener('input',drawNZ));
+{
+ const sv=$('nz'),mv=e=>{if(!NZ.drag)return;const p=svgPt(sv,e);$('nd').value=Math.max(1.02,Math.min(3,-p.x));drawNZ()};
+ sv.addEventListener('pointerdown',e=>{NZ.drag=true;sv.setPointerCapture(e.pointerId);mv(e)});
+ sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',()=>NZ.drag=false);sv.addEventListener('pointercancel',()=>NZ.drag=false);
+}
+drawNZ();
+
+/* ============ 3. Origami ============ */
+const OG={m:'tri',drag:false};
+const coef=()=>OG.m==='tri'?[0,-3,-2*Math.cos(+$('oth').value*D2R)]:OG.m==='cube'?[0,0,-2]:[+$('oA').value,+$('oB').value,+$('oC').value];
+const cubic=([A,B,C],t)=>t**3+A*t*t+B*t+C;
+function realRoots(cf){const out=[];let prev=cubic(cf,-6);for(let i=1;i<=1200;i++){const x=-6+i*0.01,v=cubic(cf,x);if(v===0)out.push(x);else if((prev<0)!==(v<0)&&prev!==0){let lo=x-0.01,hi=x;for(let k=0;k<50;k++){const m=(lo+hi)/2;(cubic(cf,lo)<0)===(cubic(cf,m)<0)?lo=m:hi=m}out.push((lo+hi)/2)}prev=v}return out}
+const sg=(x,d=2)=>(x<0?' − ':' + ')+fx(Math.abs(x),d);
+function drawOG(){
+ const cf=coef(),[A,B,C]=cf,t=+$('ot').value,al=-A,be=B,s=C,P1=[0,1],P2=[al+s,be],L2=al-s;
+ $('otv').textContent=fx(t,3);$('othv').textContent=$('oth').value+'°';['oA','oB','oC'].forEach(i=>$(i+'v').textContent=fx(+$(i).value));
+ $('ocub').textContent=`t³${A?sg(A)+'t²':''}${B?sg(B)+'t':''}${C?sg(C,3):''} = 0`;
+ const g=p=>p[1]-t*p[0]+t*t,ref=p=>{const k=2*g(p)/(1+t*t);return [p[0]+k*t,p[1]-k]};
+ const sq=[[-6,-6],[6,-6],[6,6],[-6,6]];
+ const clip=(poly,f)=>{const o=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],a=f(p),b=f(q);if(a>=0)o.push(p);if((a>=0)!==(b>=0)){const k=a/(a-b);o.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k])}}return o};
+ const flapA=clip(sq,g),fixedA=clip(sq,p=>-g(p)),flap=flapA.map(ref);
+ const Y=p=>`${p[0]},${-p[1]}`,pts=a=>a.map(Y).join(' ');
+ const Q1=ref(P1),Q2=ref(P2),miss=Q2[0]-L2,hit=Math.abs(miss)<0.02;
+ const cl=[-7,7].map(x=>[x,t*x-t*t]);
+ let par='';
+ if($('opar').checked){let a='',b='';for(let i=0;i<=80;i++){const x=-6+i*.15;a+=Y([x,x*x/4])+' ';const y=-6+i*.15;if(s)b+=Y([al+(y-be)**2/(4*s),y])+' '}
+  par=`<clipPath id="ocp"><rect x="-6" y="-6" width="12" height="12"/></clipPath><g clip-path="url(#ocp)"><polyline points="${a}" style="fill:none;stroke:var(--blue);stroke-opacity:.5;stroke-width:1.2"/><polyline points="${b}" style="fill:none;stroke:var(--pink);stroke-opacity:.5;stroke-width:1.2"/></g>`}
+ $('of').innerHTML=`<defs><clipPath id="osq"><rect x="-6" y="-6" width="12" height="12"/></clipPath></defs>
+ <polygon points="${pts(fixedA)}" style="fill:var(--paper);stroke:var(--rule)"/>
+ <polygon points="${pts(flapA)}" style="fill:var(--panel);stroke:var(--mute);stroke-dasharray:4 4"/>
+ <g clip-path="url(#osq)"><line x1="-7" x2="7" y1="1" y2="1" style="stroke:var(--blue);stroke-width:2"/><line x1="${L2}" x2="${L2}" y1="-7" y2="7" style="stroke:var(--pink);stroke-width:2"/></g>
+ ${par}
+ <polygon points="${pts(flap)}" style="fill:var(--flap);fill-opacity:.9;stroke:var(--ink);stroke-width:1"/>
+ <line x1="${cl[0][0]}" y1="${-cl[0][1]}" x2="${cl[1][0]}" y2="${-cl[1][1]}" clip-path="url(#osq)" style="stroke:var(--ink);stroke-width:1.6;stroke-dasharray:7 5"/>
+ <line x1="${P1[0]}" y1="${-P1[1]}" x2="${Q1[0]}" y2="${-Q1[1]}" style="stroke:var(--blue);stroke-dasharray:2 4"/>
+ <line x1="${P2[0]}" y1="${-P2[1]}" x2="${Q2[0]}" y2="${-Q2[1]}" style="stroke:var(--pink);stroke-dasharray:2 4"/>
+ <circle cx="${P1[0]}" cy="${-P1[1]}" r=".16" style="fill:none;stroke:var(--blue);stroke-width:2"/>
+ <circle cx="${P2[0]}" cy="${-P2[1]}" r=".16" style="fill:none;stroke:var(--pink);stroke-width:2"/>
+ <circle cx="${Q1[0]}" cy="${-Q1[1]}" r=".24" style="fill:var(--blue);cursor:grab"/>
+ <circle cx="${Q2[0]}" cy="${-Q2[1]}" r="${hit?.3:.2}" style="fill:var(--pink)"/>
+ <text x="-5.8" y="${-1-.25}" class="pl" style="font-size:.45px;fill:var(--blue)">line 1</text>
+ <text x="${L2+.15}" y="-5.5" class="pl" style="font-size:.45px;fill:var(--pink)">line 2</text>
+ <text x="${P1[0]+.25}" y="${-P1[1]-.2}" class="pl" style="font-size:.42px;fill:var(--blue)">point 1</text>
+ <text x="${P2[0]+.25}" y="${-P2[1]-.2}" class="pl" style="font-size:.42px;fill:var(--pink)">point 2</text>`;
+ const rs=realRoots(cf);
+ $('oroots').innerHTML=rs.map(r=>`<button data-r="${r}" ${Math.abs(r-t)<.002?'aria-pressed="true"':''}>t = ${fx(r,3)}</button>`).join('');
+ let msg=hit?`<span class="ok">Both points land on their lines.</span> The crease slope t = ${fx(t,4)} solves the cubic (it evaluates to ${fx(cubic(cf,t),4)}).`:`Point 2 misses line 2 by ${fx(Math.abs(miss),2)}. The cubic at this t is ${fx(cubic(cf,t),3)}, not 0.`;
+ if(OG.m==='tri'&&Math.abs(t/2)<=1)msg+=` This crease encodes the angle arccos(t/2) = ${fx(Math.acos(t/2)/D2R,2)}°${hit?`, and one of the three folds always gives θ/3 = ${fx(+$('oth').value/3,2)}°.`:'.'}`;
+ if(OG.m==='cube'&&hit)msg+=` And t³ = 2: this is the cube root of 2 the Greeks could not construct.`;
+ $('ocap').innerHTML=msg;
+}
+$('omodes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;OG.m=b.dataset.m;for(const x of $('omodes').children)x.setAttribute('aria-pressed',x===b);$('otri').hidden=OG.m!=='tri';$('ofree').hidden=OG.m!=='free';$('ot').value=OG.m==='cube'?0.9:1.55;drawOG()});
+$('oroots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('ot').value=b.dataset.r;drawOG()});
+['ot','oth','oA','oB','oC','opar'].forEach(i=>$(i).addEventListener('input',drawOG));
+{
+ const sv=$('of'),mv=e=>{if(!OG.drag)return;const p=svgPt(sv,e);$('ot').value=Math.max(-3,Math.min(3,p.x/2));drawOG()};
+ sv.addEventListener('pointerdown',e=>{OG.drag=true;sv.setPointerCapture(e.pointerId);mv(e)});
+ sv.addEventListener('pointermove',mv);sv.addEventListener('pointerup',()=>OG.drag=false);sv.addEventListener('pointercancel',()=>OG.drag=false);
+}
+drawOG();
+
+/* ============ 4. Gears ============ */
+const gearPath=(N,m)=>{const r=m*N/2,rt=r+m,rr=r-1.25*m,p=2*Math.PI/N;let d='';for(let k=0;k<N;k++){const f=k*p;[[rr,f-.32*p],[rt,f-.17*p],[rt,f+.17*p],[rr,f+.32*p]].forEach(([q,a],i)=>d+=(k||i?'L':'M')+(q*Math.cos(a)).toFixed(3)+','+(q*Math.sin(a)).toFixed(3))}return d+'Z'};
+const GT={N:[22,14,40,20],a:0,turns:0,play:!reduce,last:0,c:[]};
+const mesh=(a,NA,NB,phi)=>phi+Math.PI+(phi-a)*NA/NB-Math.PI/NB;
+const PHI=0.5;
+function buildGT(){
+ const N=['n1','n2','n3','n4'].map(i=>Math.max(8,Math.min(150,Math.round(+$(i).value)||8)));GT.N=N;
+ const r=N.map(n=>n/2),c1=[0,0],c2=[r[0]+r[1],0],c4=[c2[0]+(r[2]+r[3])*Math.cos(PHI),(r[2]+r[3])*Math.sin(PHI)];
+ GT.c=[c1,c2,c2,c4];
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;GT.c.forEach((c,i)=>{x0=Math.min(x0,c[0]-r[i]-2);x1=Math.max(x1,c[0]+r[i]+2);y0=Math.min(y0,c[1]-r[i]-2);y1=Math.max(y1,c[1]+r[i]+2)});
+ const sv=$('gt');sv.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);
+ const sty=['fill:var(--flap);stroke:var(--blue)','fill:var(--flap);stroke:var(--blue);fill-opacity:.55','fill:var(--bg);stroke:var(--pink);fill-opacity:.8','fill:var(--bg);stroke:var(--pink);fill-opacity:.9'];
+ const order=[1,0,3,2];
+ sv.innerHTML=order.map(i=>{const h=Math.max(1.2,Math.min(3,r[i]*.22));return `<g transform="translate(${GT.c[i][0]},${GT.c[i][1]})"><g id="gg${i}"><path d="${gearPath(N[i],1)}" style="${sty[i]};stroke-width:.35"/><line x1="${h}" x2="${r[i]-2}" y1="0" y2="0" style="stroke:${i<2?'var(--blue)':'var(--pink)'};stroke-width:.6"/><circle r="${h}" style="fill:var(--bg);stroke:var(--ink);stroke-width:.35"/></g></g>`}).join('')
+  +[[0,`${N[0]}`],[1,`${N[1]} and ${N[2]}`],[3,`${N[3]}`]].map(([i,l])=>`<text text-anchor="middle" x="${GT.c[i][0]}" y="${GT.c[i][1]+4.6}" style="font-size:2.6px;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:.8">${l}</text>`).join('');
+ const ratio=N[0]*N[2]/(N[1]*N[3]);
+ $('geq').innerHTML=`${N[0]}/${N[1]} × ${N[2]}/${N[3]} = <b>${fx(ratio,5)}</b>`;
+ GT.turns=0;GT.a=0;placeGT();
+}
+function placeGT(){
+ const N=GT.N,a1=GT.a,a2=mesh(a1,N[0],N[1],0),a4=mesh(a2,N[2],N[3],PHI),ang=[a1,a2,a2,a4];
+ ang.forEach((a,i)=>{const g=$('gg'+i);if(g)g.setAttribute('transform',`rotate(${a/D2R})`)});
+ const out=GT.turns*N[0]*N[2]/(N[1]*N[3]);
+ $('gcount').textContent=`Input turns ${fx(GT.turns,2)} → output turns ${fx(out,2)}`;
+}
+function tick(ts){
+ if(GT.play){const dt=GT.last?Math.min(50,ts-GT.last):16;const w=0.6*dt/1000*Math.min(1,20/GT.N[0]*1.2);GT.a+=w;GT.turns+=w/(2*Math.PI);placeGT()}
+ GT.last=ts;requestAnimationFrame(tick);
+}
+$('gplay').textContent=GT.play?'Pause':'Play';
+$('gplay').onclick=()=>{GT.play=!GT.play;$('gplay').textContent=GT.play?'Pause':'Play'};
+$('greset').onclick=()=>{GT.turns=0;GT.a=0;placeGT()};
+['n1','n2','n3','n4'].forEach(i=>$(i).addEventListener('change',buildGT));
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const TG={pi:Math.PI,sqrt2:Math.SQRT2,phi:(1+Math.sqrt(5))/2,e:Math.E,moon:29.530589};
+function convergents(x,n=6){const o=[];let y=x,h1=1,h0=0,k1=0,k0=1;for(let i=0;i<n;i++){const a=Math.floor(y),h=a*h1+h0,k=a*k1+k0;o.push([h,k]);h0=h1;h1=h;k0=k1;k1=k;const f=y-a;if(f<1e-9)break;y=1/f}return o}
+function trainFor(p,q){let best=null;for(let a=10;a<=120;a++)for(let b=10;b<=120;b++){let u=p*b,v=q*a;const g=gcd(u,v);u/=g;v/=g;const k=Math.ceil(10/Math.min(u,v));if(u*k>120||v*k>120)continue;const tot=a+b+u*k+v*k;if(!best||tot<best.tot)best={n:[a,b,u*k,v*k],tot}}return best}
+function drawConv(){
+ const x=TG[$('gtarget').value],cs=convergents(x).filter(([h,k])=>k>0);
+ $('gconv').innerHTML=`<p class="small" style="margin:0">Continued-fraction approximations — each is the best fraction for its size. Pick one to build.</p>`+cs.map(([h,k])=>{const tr=trainFor(h,k),err=Math.abs(h/k-x);return `<div style="grid-template-columns:minmax(6em,auto) minmax(0,1fr) auto"><span class="eq" style="font-size:18px">${h}/${k}</span><span class="small">off by ${err<1e-9?'< 10⁻⁹':err.toExponential(1)}</span>${tr?`<button data-n="${tr.n.join(',')}">Build</button>`:`<span class="small">over 120 teeth</span>`}</div>`}).join('');
+}
+$('gtarget').addEventListener('change',drawConv);
+$('gconv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.n.split(',').forEach((v,i)=>$('n'+(i+1)).value=v);buildGT()});
+drawConv();buildGT();requestAnimationFrame(tick);
+
+/* ---- rack adder ---- */
+const U=40,PIT=20,NP=12,RP=NP*PIT/(2*Math.PI),MP=PIT/Math.PI;
+const pin=gearPath(NP,MP);
+function rackTeeth(yp,dir){let d='';for(let k=-24;k<=24;k++){const x=(k+.5)*PIT;d+=`M${x-.34*PIT},${yp-dir*1.25*MP}L${x-.16*PIT},${yp+dir*MP}L${x+.16*PIT},${yp+dir*MP}L${x+.34*PIT},${yp-dir*1.25*MP}Z`}return d}
+const topT=rackTeeth(-RP,1),botT=rackTeeth(RP,-1);
+function scale(y,lab,mul,cls){let s=`<line x1="-300" x2="300" y1="${y}" y2="${y}" class="tk"/>`;for(let v=-7;v<=7;v++){const x=v*U;s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${y+(v%1?4:8)}" class="tk"/>`;if(Math.abs(v*mul)<=12)s+=`<text x="${x}" y="${y+22}" text-anchor="middle" class="tl">${v*mul}</text>`}return s+`<text x="-292" y="${y-6}" class="${cls}" style="font-size:14px">${lab}</text>`}
+function drawRA(){
+ const a=+$('ra').value,b=+$('rb').value,c=(a+b)/2,psi=(a-b)*U/(2*RP);
+ $('rav').textContent=fx(a);$('rbv').textContent=fx(b);
+ const yT=-RP-1.25*MP,yB=RP+1.25*MP;
+ $('ra2').innerHTML=`${scale(yT-50,'a','1','pl')}
+ <g transform="translate(${a*U},0)"><rect x="-1000" width="2000" y="${yT-26}" height="26" style="fill:var(--flap);stroke:var(--blue)"/><path d="${topT}" style="fill:var(--flap);stroke:var(--blue)"/><path d="M-7,${yT-26}L7,${yT-26}L0,${yT-40}Z" style="fill:var(--blue)"/></g>
+ <g transform="translate(${b*U},0)"><rect x="-1000" width="2000" y="${yB}" height="26" style="fill:var(--flap);stroke:var(--blue)"/><path d="${botT}" style="fill:var(--flap);stroke:var(--blue)"/><path d="M-7,${yB+26}L7,${yB+26}L0,${yB+40}Z" style="fill:var(--blue)"/></g>
+ ${scale(yB+42,'b','1','pl')}
+ ${scale(150,'a + b (axle scale, doubled)','2','plr')}
+ <line x1="${c*U}" x2="${c*U}" y1="0" y2="150" style="stroke:var(--pink);stroke-width:2;stroke-dasharray:5 4"/>
+ <path d="M${c*U-7},142L${c*U+7},142L${c*U},152Z" style="fill:var(--pink)"/>
+ <g transform="translate(${c*U},0) rotate(${psi/D2R})"><path d="${pin}" style="fill:var(--bg);stroke:var(--pink);stroke-width:1.6"/><line x1="0" x2="${RP-9}" y1="0" y2="0" style="stroke:var(--pink);stroke-width:3"/><circle r="7" style="fill:var(--pink)"/></g>`;
+ $('rsum').textContent=`${fx(a)} + ${fx(b)} = ${fx(a+b)}`;
+ $('rdiff').textContent=`The axle moved ${fx(c,3)}, half the sum. The pinion turned ${fx(psi/D2R,1)}°, which is proportional to a − b = ${fx(a-b)}: the same machine subtracts.`;
+}
+['ra','rb'].forEach(i=>$(i).addEventListener('input',drawRA));
+{
+ const sv=$('ra2');let dr=null;
+ sv.addEventListener('pointerdown',e=>{const p=svgPt(sv,e);const id=p.y<0?'ra':'rb';dr={id,x:p.x,v:+$(id).value};sv.setPointerCapture(e.pointerId)});
+ sv.addEventListener('pointermove',e=>{if(!dr)return;const p=svgPt(sv,e);$(dr.id).value=Math.max(-5,Math.min(5,dr.v+(p.x-dr.x)/U));drawRA()});
+ const up=()=>dr=null;sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+}
+drawRA();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
